@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import productos from '../data/productos'
 import { useCarrito } from '../context/CarritoContext'
 import '../styles/escatalogo.css'
@@ -19,6 +19,16 @@ export default function Catalogo() {
   // Estado para controlar la cantidad de cada producto
   const [cantidades, setCantidades] = useState({})
 
+  // Estado para controlar la notificación del carrito
+const [notificacion, setNotificacion] = useState(null)
+
+// Temporizador para cerrar la notificación
+const temporizador = useRef(null)
+
+// Limpiar temporizador al salir del catálogo
+useEffect(() => {
+  return () => clearTimeout(temporizador.current)
+}, [])
   // Cambiar selección de filtros
   const cambiarFiltro = (valor, lista, setLista) => {
     if (lista.includes(valor)) {
@@ -81,23 +91,37 @@ export default function Catalogo() {
   }
 
   // Agregar producto al carrito
-  const anadirAlCarrito = (producto) => {
-    agregarProducto(
-      {
-        nombre: producto.name,
-        descripcion: producto.description,
-        precio: producto.price,
-      },
-      cantidades[producto.id] || 1
-    )
+// Agregar producto al carrito
+const anadirAlCarrito = (producto) => {
+  const cantidad = cantidades[producto.id] || 1
 
-    setCantidades((actuales) => ({
-      ...actuales,
-      [producto.id]: 1,
-    }))
+  agregarProducto(
+    {
+      nombre: producto.name,
+      descripcion: producto.description,
+      precio: producto.price,
+    },
+    cantidad
+  )
 
-    alert(`${producto.name} se agregó al carrito.`)
-  }
+  setCantidades((actuales) => ({
+    ...actuales,
+    [producto.id]: 1,
+  }))
+
+  // Mostrar notificación
+  setNotificacion({
+    nombre: producto.name,
+    cantidad: cantidad,
+  })
+
+  // Reiniciar temporizador
+  clearTimeout(temporizador.current)
+
+  temporizador.current = setTimeout(() => {
+    setNotificacion(null)
+  }, 3000)
+}
 
   // Limpiar todos los filtros
   const limpiarFiltros = () => {
@@ -112,6 +136,24 @@ export default function Catalogo() {
 
   return (
     <>
+        {/* NOTIFICACIÓN DEL CARRITO */}
+    {notificacion && (
+  <div className="mf-toast" role="status">
+
+    <span className="mf-toast__icono">✓</span>
+
+    <strong>¡Se agregó al carrito!</strong>
+
+    <button
+      type="button"
+      onClick={() => setNotificacion(null)}
+      aria-label="Cerrar notificación"
+    >
+      ×
+    </button>
+
+  </div>
+)}
       {/* Cabecera del catálogo */}
       <nav className="mf-migas mf-contenedor" aria-label="Migas de pan">
         <a href="/">Inicio</a>
