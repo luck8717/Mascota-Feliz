@@ -12,7 +12,7 @@ function App() {
   return (
     <ThemeProvider>
       <CarritoProvider>
-        <BrowserRouter>
+        <BrowserRouter basename="/Mascota-Feliz">
           <Header />
           <main>
             <Routes>
